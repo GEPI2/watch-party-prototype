@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상영회 · 눌러 보는 화면 (기획용 프로토타입)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* 13주차 3단계 "AI로 디자인·개발" 결과물. 만든 이: Claude(02 설계서를 받아 작성), 사용자·팀 검토 전. 화면 ID와 빨간 번호는 02_IA_화면설계서.html과 1:1로 맞춘다.
+   제품 화면(.app)과 시연 도구(.demo)는 분리한다. 시연 도구는 친구의 행동을 흉내 내는 버튼일 뿐 제품 기능이 아니다. */
+:root {
+  --bg: #141414; --surface: #181818; --surface2: #2f2f2f; --line: #404040;
+  --text: #fff; --muted: #b3b3b3; --accent: #e50914; --accent-press: #c11119;
+  --ok: #46c37b; --warn: #f0b429;
+  --sans: "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #000; color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.5; display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
+@media (max-width: 1100px) { body { grid-template-columns: 1fr; } }
+button { font: inherit; color: inherit; cursor: pointer; transition: background .15s, transform .2s, box-shadow .2s, border-color .15s, opacity .15s; }
+button:focus-visible, input:focus-visible { outline: 3px solid #7fb2ff; outline-offset: 2px; }
+button:disabled { cursor: not-allowed; }
+
+/* ── 제품 화면 ── */
+.app { min-width: 0; height: 100vh; min-height: 640px; background: var(--bg); display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.gnb { display: flex; align-items: center; gap: 28px; padding: 0 48px; height: 68px; background: linear-gradient(#000 10%, #141414); }
+.logo { color: #e50914; font-weight: 900; font-size: 27px; letter-spacing: .06em; transform: scaleY(1.15); }
+.gnb svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gnb nav button:disabled { opacity: 1; cursor: default; }
+.brand { color: var(--muted); font-size: 12px; }
+.gnb nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.gnb nav button { background: none; border: 0; padding: 4px 0; color: #e5e5e5; font-size: 14px; }
+.gnb nav button:hover { color: #b3b3b3; }
+.gnb svg { cursor: pointer; transition: transform .15s; }
+.gnb svg:hover { transform: scale(1.12); }
+.profile { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.profile i { border: 5px solid transparent; border-top-color: #fff; margin-top: 5px; transition: transform .2s; }
+.profile:hover i { transform: rotate(180deg) translateY(5px); }
+.gnb nav button[aria-current="page"] { color: var(--text); font-weight: 700; }
+.gnb nav .new { color: var(--text); }
+.gnb nav .new::after { content: "NEW"; margin-left: 5px; font-size: 10px; font-weight: 900; color: #fff; background: var(--accent); border-radius: 3px; padding: 0 4px; vertical-align: 2px; }
+.gnb .sp { flex: 1; }
+.me { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 4px; background: #1c7ed6; color: #fff; font-weight: 900; font-size: 14px; }
+main { padding: 22px 48px 26px; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+main > .stack { flex: 1; min-height: 0; align-content: start; }
+main > .fill3 { grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; }
+main > .fill2 { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 28px; font-weight: 900; letter-spacing: -0.01em; }
+h2 { font-size: 21px; font-weight: 700; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sp { flex: 1; }
+.stack { display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid #2a2a2a; border-radius: 6px; padding: 22px; }
+.btn { border: 1px solid var(--line); background: var(--surface2); border-radius: 4px; padding: 10px 20px; font-weight: 700; }
+.btn.white { background: #fff; color: #000; border-color: #fff; }
+.btn.white:hover { background: #ffffffbf !important; }
+.btn.gray:hover { background: #6d6d6e66 !important; }
+.btn.line:hover { border-color: #fff; }
+.btn.white:disabled { opacity: 1; cursor: default; }
+.btn.gray { background: #6d6d6eb3; border-color: transparent; color: #fff; }
+.btn.big { padding: 16px; font-size: 18px; }
+.btn.line { background: none; border-color: #777; }
+.btn:hover:not(:disabled) { background: #343434; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-press); }
+.btn:disabled { opacity: .45; }
+.btn.ghost { background: none; }
+.pf { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #455a8a; color: #fff; font-weight: 700; font-size: 15px; flex: none; border: 2px solid transparent; }
+.pf.seo { background: #d9a07a; color: #3a2010; }
+.pf.min { background: #4f7d5c; }
+.pf.ji { background: #7a5aa6; }
+.pf.off { opacity: .4; }
+.tag { font-size: 14px; font-weight: 700; padding: 3px 12px; border-radius: 999px; background: var(--surface2); color: var(--muted); white-space: nowrap; }
+.tag.ok { background: #1f3a2a; color: var(--ok); }
+.tag.wait { background: #3a3218; color: var(--warn); }
+
+/* 홈 */
+.hero { position: relative; margin: -22px -48px 0; min-height: 66vh; padding: 0 48px 10vh; display: grid; align-content: end; gap: 14px; background: linear-gradient(to top, #141414 0, transparent 34%), linear-gradient(77deg, #000d 0, transparent 62%), url(img/hero.jpg) center 30% / cover; }
+.hero h1 { font-size: 60px; letter-spacing: -0.02em; }
+.hero .nseries { font-size: 14px; letter-spacing: .25em; color: #e5e5e5; }
+.hero .nseries b { color: #e50914; font-size: 20px; letter-spacing: 0; margin-right: 6px; }
+.hero .btn { padding: 12px 26px; font-size: 18px; }
+.hero p { max-width: 40ch; color: #fff; font-size: 18px; }
+.rowlist { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 6px 0 18px; }
+.rowtitle { font-size: 20px; font-weight: 700; margin-top: 4px; }
+.poster { position: relative; aspect-ratio: 16/9; border-radius: 4px; border: 0; padding: 10px 12px; display: grid; align-content: end; text-align: left; font-weight: 900; font-size: 17px; color: #fff; background: #222 center / cover; text-shadow: 0 1px 4px #000; overflow: hidden; }
+.poster:disabled { opacity: 1; cursor: default; }
+button.poster:hover { transform: scale(1.12); z-index: 5; box-shadow: 0 8px 28px #000; }
+button.poster::after { content: "▶"; position: absolute; left: 12px; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #000; font-size: 13px; display: grid; place-items: center; text-shadow: none; opacity: 0; transition: opacity .2s; }
+button.poster:hover::after { opacity: 1; }
+.poster .rank { position: absolute; right: 8px; top: 6px; font-size: 11px; font-weight: 900; background: #e50914; border-radius: 2px; padding: 1px 5px; text-shadow: none; }
+
+/* 모달 */
+.scrim { position: fixed; inset: 0; background: #0008; display: grid; place-items: center; z-index: 20; padding: 20px; }
+.modal { width: min(850px, 100%); background: var(--surface); border-radius: 8px; overflow: hidden; box-shadow: 0 3px 30px #000; }
+.modal-hero { height: 400px; background: linear-gradient(to top, #181818 0, transparent 50%), url(img/hero.jpg) center 30% / cover; position: relative; display: grid; align-content: end; padding: 0 40px 28px; gap: 16px; }
+.modal-hero h2 { font-size: 40px; font-weight: 900; }
+.modal-hero .x:hover { background: #333; }
+.modal { animation: pop .22s ease-out; }
+@keyframes pop { from { transform: scale(.94); opacity: 0; } }
+.modal-hero .x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #181818; font-size: 20px; }
+.modal-body { padding: 8px 40px 36px; display: grid; gap: 10px; }
+.modal-body h2 { font-size: 26px; }
+
+/* 상영회 준비 */
+.two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: stretch; min-height: 0; }
+.two > .stack { grid-template-rows: 1fr 1fr; }
+.two .card { align-content: start; }
+.two .card > b { font-size: 18px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.choice button { border: 1px solid var(--line); background: var(--surface2); border-radius: 4px; padding: 20px 14px; text-align: center; font-size: 18px; }
+.choice button:hover { border-color: #fff; }
+.choice button[aria-pressed="true"] { border-color: #fff; background: #fff; color: #000; }
+.friend { display: flex; align-items: center; gap: 12px; padding: 14px 8px; margin: 0 -8px; font-size: 17px; border-radius: 4px; transition: background .15s; border-bottom: 1px solid var(--line); }
+.friend:last-child { border-bottom: 0; }
+.friend:hover { background: #ffffff0d; }
+.cta-bar { display: grid; gap: 8px; }
+.cta-bar .btn { width: 100%; }
+.cta-bar.duo { grid-template-columns: 1fr 2fr; gap: 12px; }
+.bigposter { align-self: stretch; min-height: 180px; aspect-ratio: auto; font-size: 20px; }
+
+/* 대기실 */
+.count { font-size: 44px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* 플레이어 */
+.player-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; min-height: 0; }
+.player-wrap > div:first-child { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+@media (max-width: 900px) { .player-wrap { grid-template-columns: 1fr; } }
+.player { position: relative; min-height: 300px; border-radius: 6px; overflow: hidden; background: #000 center / cover; display: grid; place-items: center; }
+.player::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, #000a 0, transparent 26%, transparent 70%, #0009); pointer-events: none; }
+.player > * { position: relative; }
+.player .ph { color: #ffffff66; font-size: 18px; display: grid; justify-items: center; gap: 10px; }
+.player .ph i { display: block; width: 0; height: 0; border-style: solid; border-width: 22px 0 22px 36px; border-color: transparent transparent transparent #ffffff44; }
+.player .title { position: absolute !important; left: 24px; top: 20px; }
+.overlay, .float { position: absolute !important; }
+.player .title b { font-size: 24px; font-weight: 900; display: block; }
+.scene { position: absolute; left: 24px; top: 20px; font-size: 12px; color: #ffffffb0; }
+.float { position: absolute; right: 24px; bottom: 26px; display: grid; gap: 6px; justify-items: end; max-width: 60%; }
+.float div { background: #000b; border-radius: 999px; padding: 6px 12px; font-size: 13px; animation: up 3s forwards; }
+@keyframes up { 0% { opacity: 0; transform: translateY(8px); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.overlay { position: absolute; inset: 0; background: #000d; display: grid; place-items: center; text-align: center; padding: 20px; }
+.overlay .box { display: grid; gap: 14px; justify-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 40px; min-width: 420px; }
+.overlay .box b { font-size: 24px; }
+.overlay .big { font-size: 84px; font-weight: 900; line-height: 1; }
+.controls { margin-top: 12px; display: grid; gap: 10px; padding: 16px 22px; }
+.track { position: relative; height: 48px; }
+.bar { position: absolute; left: 0; right: 0; bottom: 4px; height: 5px; border-radius: 0; background: #808080; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 2px; }
+.bar input { position: absolute; inset: -8px 0; width: 100%; opacity: 0; cursor: pointer; }
+.mk { position: absolute; bottom: 14px; transform: translateX(-50%); border: 0; padding: 0; background: none; }
+.mk:hover { transform: translateX(-50%) scale(1.2); z-index: 4; }
+.group .mk:hover { transform: scale(1.15); }
+.track:hover .bar { height: 7px; }
+.mk .pf { width: 30px; height: 30px; font-size: 13px; }
+.mk .plus { position: absolute; top: -6px; right: -16px; font-size: 12px; font-weight: 900; background: #fff; color: #111; border-radius: 999px; padding: 0 4px; }
+.mk.on .pf { border-color: #fff; }
+.pz { position: absolute; bottom: 14px; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; background: var(--surface2); }
+.mk .lbl { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bubble { animation: pop .18s ease-out; }
+.bubble { position: absolute; bottom: 92px; font-size: 17px; box-shadow: 0 4px 20px #000a; transform: translateX(-50%); background: #262626; border: 1px solid #5a5a5a; border-radius: 6px; padding: 14px 36px 14px 16px; width: max-content; min-width: 260px; max-width: 380px; display: grid; gap: 6px; justify-items: start; z-index: 3; }
+.bubble .x { position: absolute; top: 4px; right: 6px; background: none; border: 0; font-size: 16px; color: var(--muted); }
+.group { position: absolute; bottom: 92px; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; gap: 6px; z-index: 3; }
+.side { display: grid; grid-template-rows: auto 1fr auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-height: 0; }
+.clist > div { padding: 6px 8px; margin: 0 -8px; border-radius: 4px; transition: background .15s; }
+.clist > div:hover { background: #ffffff0d; }
+.cin input:focus { border-color: #fff; outline: none; }
+.side h3 { padding: 16px 18px; border-bottom: 1px solid var(--line); font-size: 18px; }
+.clist { overflow-y: auto; padding: 14px 18px; display: grid; gap: 14px; align-content: start; font-size: 17px; }
+.clist .t { font-size: 13.5px; color: #ff8a92; }
+.cin { border-top: 1px solid var(--line); padding: 12px; display: flex; gap: 8px; }
+.cin input { flex: 1; min-width: 0; background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; color: var(--text); padding: 10px 12px; font: inherit; }
+
+/* 지난 상영회 */
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.pcard { text-align: left; border: 0; background: var(--surface2); border-radius: 6px; padding: 0; overflow: hidden; display: grid; }
+.pcard:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 12px 32px #000; }
+.pcard:hover .thumb::after { opacity: 1; }
+.pcard .thumb { position: relative; aspect-ratio: 16/7; background: #222 center / cover; text-shadow: 0 1px 4px #000; display: grid; align-content: end; padding: 14px 18px; font-size: 22px; font-weight: 900; }
+.pcard .thumb::after { content: "▶"; position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: #000a; border: 2px solid #fff; display: grid; place-items: center; font-size: 20px; opacity: 0; transition: opacity .2s; text-shadow: none; }
+.pcard .info { padding: 16px 18px; display: grid; gap: 6px; font-size: 16px; }
+.pcard .info b { font-size: 18px; }
+
+/* 토스트 · 상태 */
+.toast { animation: pop .2s ease-out; }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #f2f2f2; color: #111; padding: 12px 22px; font-size: 16px; border-radius: 999px; font-weight: 700; z-index: 30; }
+.state { padding: 36px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+
+/* 설계서 번호 겹쳐 보기 */
+:where([data-n]) { position: relative; }
+body.show-n [data-n]::after { content: attr(data-n); position: absolute; top: -11px; left: -11px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: #ff3b47; color: #fff; font-size: 13px; font-weight: 900; display: grid; place-items: center; z-index: 9; box-shadow: 0 0 0 2px #0b0b0b; pointer-events: none; }
+body.show-n [data-n] { outline: 1px dashed #ff3b4799; outline-offset: 2px; }
+:where([data-add]) { position: relative; }
+body.show-n [data-add]::before { content: "추가 " attr(data-add); position: absolute; bottom: -11px; right: -6px; height: 22px; padding: 0 8px; border-radius: 999px; background: #f0b429; color: #111; font-size: 12px; font-weight: 900; display: grid; place-items: center; z-index: 9; white-space: nowrap; pointer-events: none; }
+body.show-n [data-add] { outline: 1px dashed #f0b42999; outline-offset: 2px; }
+.scr-id { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+
+/* ── 시연 도구 ── */
+.demo { background: #f4f1e8; color: #222; border-left: 4px solid #d8b24a; padding: 18px; display: grid; gap: 14px; align-content: start; font-size: 13px; min-height: 100vh; }
+@media (max-width: 1100px) { .demo { min-height: 0; border-left: 0; border-top: 4px solid #d8b24a; } }
+.demo h2 { font-size: 15px; }
+.demo p { color: #555; }
+.demo button { width: 100%; text-align: left; border: 1px solid #c9bf9f; background: #fffdf6; border-radius: 6px; padding: 7px 10px; color: #222; }
+.demo button:hover { background: #fff3cc; }
+.demo .grp { display: grid; gap: 6px; }
+.demo .grp b { font-size: 12px; color: #7a6420; }
+.demo label { display: flex; gap: 8px; align-items: center; }
+.demo .now { font-family: ui-monospace, monospace; background: #fff; border: 1px solid #e0d7b9; border-radius: 6px; padding: 6px 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="gnb">
+    <span class="logo" aria-label="넷플릭스">NETFLIX</span>
+    <nav aria-label="주 메뉴">
+      <button data-go="home">홈</button>
+      <button disabled>시리즈</button>
+      <button disabled>영화</button>
+      <button disabled>게임</button>
+      <button disabled>NEW! 요즘 대세 콘텐츠</button>
+      <button disabled>내가 찜한 리스트</button>
+      <button class="new" data-go="party" data-add="IA">상영회</button>
+    </nav>
+    <span class="sp"></span>
+    <span class="brand">기획용 가상 화면</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg>
+    <span class="profile" title="강서연"><span class="me">서</span><i></i></span>
+  </header>
+  <main id="screen" tabindex="-1"></main>
+</div>
+
+<aside class="demo" aria-label="시연 도구">
+  <h2>시연 도구 <span class="small">(제품 기능 아님)</span></h2>
+  <p>친구 두 명(민재·지우)의 행동과 예외 상태를 흉내 내는 버튼이에요. 실제 서비스 화면에는 없어요.</p>
+  <label><input type="checkbox" id="shown"> 설계서 번호 겹쳐 보기</label>
+  <p class="small">빨간 번호 = 02_IA_화면설계서의 설명표 번호. 노란 '추가' 표시 = 팀원 시나리오에 없어서 디자이너가 제안한 요소(팀 확인 필요).</p>
+  <div class="now" id="now">화면: -</div>
+  <div class="grp"><b>바로 가기</b>
+    <button data-go="home">홈 (기존 화면 · 진입점)</button>
+    <button data-go="prep">SCR-01 상영회 준비</button>
+    <button data-go="lobby">SCR-02 대기실</button>
+    <button data-go="watch">SCR-03 상영 화면</button>
+    <button data-go="party">SCR-04 상영회</button>
+    <button data-go="replay">SCR-05 다시보기 전체보기</button>
+  </div>
+  <div class="grp" id="demo-ctx"></div>
+</aside>
+
+<script>
+// 데이터 출처: 18:32 · 18:36 · 18:40 세 댓글과 인물(강서연·민재·지우), 작품(하트시그널 5)은 팀원 시나리오 9쪽 그대로.
+// 나머지 댓글 네 개('오프닝 노래 좋다', '이 장면 소름', '결말 예상 간다', '나도 같은 생각!')는 시연용으로 지은 문장이고 시각만 팀원 아카이브 장(06:20 · 39:22 · 01:07:05)에서 가져왔다.
+// 지난 상영회 '심야 탐정단'과 홈의 다른 작품 이름도 시연용 가짜 데이터다.
+const FILM = { title: '하트시그널 5', ep: '1화', len: 5400 };
+const PARTY = '토요일 밤 우리들의 상영회';
+const PEOPLE = { seo: { name: '강서연', cls: 'seo', ch: '서' }, min: { name: '민재', cls: 'min', ch: '민' }, ji: { name: '지우', cls: 'ji', ch: '지' } };
+const FRIENDS = ['min', 'ji'];
+const SCRIPT = [
+  { t: 380, who: 'ji', text: '오프닝 노래 좋다' },
+  { t: 1112, who: 'seo', text: '아까 그 사람이잖아!' },
+  { t: 1116, who: 'min', text: '헐, 이제 알았어' },
+  { t: 1120, who: 'ji', text: '처음 대사랑 연결되네' },
+  { t: 2362, who: 'min', text: '이 장면 소름' },
+  { t: 4025, who: 'ji', text: '결말 예상 간다' },
+  { t: 4030, who: 'seo', text: '나도 같은 생각!' },
+];
+const OLD = { id: 'old', title: '심야 탐정단', party: '목요일 밤 상영회', date: '11.14', who: ['seo', 'ji'], comments: [{ t: 1500, who: 'ji', text: '범인 저 사람 같아' }], pauses: [] };
+const EMPTY = { id: 'empty', title: '심야 탐정단', party: '수요일 밤 상영회', date: '11.05', who: ['seo', 'min'], comments: [], pauses: [] };
+const SLOTS = [{ d: '토 21:00', v: 3 }, { d: '토 22:00', v: 1 }, { d: '일 20:00', v: 1 }];
+// 작품 이미지는 모두 AI로 만든 가상 장면이다(실제 작품 사진 아님). 파일: img/*.jpg
+const IMG = { '하트시그널 5': 'hero', '심야 탐정단': 'detective', '푸른 계절': 'season', '오늘의 레시피': 'recipe', '바다 끝 마을': 'village' };
+const bg = (title, alt) => `style="background-image:linear-gradient(to top,#000c,transparent 60%),url(img/${alt || IMG[title] || 'hero'}.jpg)"`;
+const RATE = 60; // 시연 속도: 실제 1초 = 영상 1분
+const GROUP_SEC = 10; // 10초 안의 댓글은 프로필이 겹치므로 +N으로 묶는다 (디자이너가 정한 기준)
+
+function freshPrep(from, invited = FRIENDS) { return { slot: 0, invited: invited.slice(), answer: Object.fromEntries(invited.map(k => [k, 'wait'])), done: false, from, err: false }; }
+// 대기실 참여자 = SCR-01에서 '참여해요'를 누른 친구. 시연을 위해 지우는 먼저 들어와 준비 완료, 민재는 아직 안 들어온 상태로 시작
+function freshLobby(members) { return { members, ready: { seo: false, ji: members.includes('ji'), min: false }, joined: { ji: members.includes('ji'), min: false }, drop: { ji: false, min: false }, blocked: false, nudged: {}, startIn: 120 }; }
+function freshWatch(conn, members = FRIENDS) { return { t: 0, playing: false, comments: [], req: [], reason: {}, back: {}, countdown: 0, conn, members, meDrop: false, open: null, group: null, ended: false, pauses: [], leave: false }; }
+const S = {
+  screen: 'home', modal: false, toast: '',
+  prep: freshPrep('home'), lobby: freshLobby(FRIENDS), watch: freshWatch({ min: 'in', ji: 'in' }), upcoming: null, fresh: false, demoMsg: '',
+  archive: [], replay: { id: null, t: 0, playing: false, open: null, group: null, overlay: true, float: [], fail: false }, partyFail: false,
+};
+let timer = null, cdTimer = null;
+
+function fmt(s) { s = Math.max(0, Math.floor(s)); return [s / 3600, s / 60 % 60, s % 60].map(v => String(Math.floor(v)).padStart(2, '0')).join(':'); }
+console.assert(fmt(1112) === '00:18:32' && fmt(4025) === '01:07:05', 'fmt');
+const pf = (k, extra = '') => `<span class="pf ${PEOPLE[k].cls} ${extra}" aria-hidden="true">${PEOPLE[k].ch}</span>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const names = ks => ks.map(k => PEOPLE[k].name).join('·');
+
+function toast(msg) { S.toast = msg; render(); clearTimeout(toast.h); toast.h = setTimeout(() => { S.toast = ''; render(); }, 2200); }
+function go(name) {
+  S.modal = false;
+  if (name === 'replay' && !S.replay.id) S.replay.id = S.archive[0] ? S.archive[0].id : 'sample';
+  S.screen = name; stopTick(); render(); document.getElementById('screen').focus({ preventScroll: true }); scrollTo(0, 0);
+}
+
+// ── 화면 그리기 ──
+const LABEL = { home: '홈 (기존 화면)', prep: 'SCR-01 상영회 준비', lobby: 'SCR-02 대기실', watch: 'SCR-03 상영 화면', party: 'SCR-04 상영회', replay: 'SCR-05 다시보기 전체보기' };
+function render() {
+  const el = document.getElementById('screen');
+  const inp = document.getElementById('cinput'), keep = inp && { v: inp.value, f: document.activeElement === inp, a: inp.selectionStart, b: inp.selectionEnd };
+  const box0 = document.getElementById('clist'), top0 = box0 ? box0.scrollTop : 0, n0 = box0 ? box0.children.length : 0;
+  el.innerHTML = ({ home: vHome, prep: vPrep, lobby: vLobby, watch: vWatch, party: vParty, replay: vReplay })[S.screen]() + (S.modal ? vModal() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+  document.querySelectorAll('.gnb nav button').forEach(b => b.toggleAttribute('aria-current', false));
+  const nb = document.querySelector(`.gnb nav button[data-go="${S.screen === 'home' ? 'home' : 'party'}"]`); if (nb) nb.setAttribute('aria-current', 'page');
+  document.getElementById('now').textContent = '화면: ' + LABEL[S.screen] + (S.screen === 'watch' || S.screen === 'replay' ? ` · ${fmt(S.screen === 'watch' ? S.watch.t : S.replay.t)}` : '');
+  const inp2 = document.getElementById('cinput');
+  if (inp2 && keep) { inp2.value = keep.v; if (keep.f && !inp2.disabled) { inp2.focus({ preventScroll: true }); inp2.setSelectionRange(keep.a, keep.b); } }
+  const box = document.getElementById('clist');
+  if (box) box.scrollTop = box.children.length > n0 ? box.scrollHeight : top0; // 새 댓글이 왔을 때만 맨 아래로
+  renderDemo();
+}
+
+function vHome() {
+  const row = (title, list, rank) => `<h2 class="rowtitle">${title}</h2>
+    <div class="rowlist">${list.map((n, i) => `<button class="poster" ${bg(n)} ${n === FILM.title ? 'data-act="detail"' : 'disabled title="기존 작품 · 시연 범위 밖"'}>${rank ? `<span class="rank">TOP ${i + 1}</span>` : ''}${n}</button>`).join('')}</div>`;
+  return `<div class="stack">
+    <section class="hero" aria-label="오늘의 추천">
+      <span class="nseries"><b>N</b>시리즈</span><h1>${FILM.title}</h1>
+      <p>한집에 모인 청춘 남녀가 서로의 마음을 알아 가는 연애 리얼리티.</p>
+      <div class="row"><button class="btn white" disabled title="기존 기능 · 시연 범위 밖">▶ 재생</button><button class="btn gray" data-act="detail">ⓘ 상세 정보</button></div>
+    </section>
+    ${row('지금 뜨는 콘텐츠', [FILM.title, '심야 탐정단', '푸른 계절', '오늘의 레시피', '바다 끝 마을'])}
+    ${row('오늘 대한민국의 TOP 5 시리즈', ['심야 탐정단', FILM.title, '바다 끝 마을', '푸른 계절', '오늘의 레시피'], true)}
+  </div>`;
+}
+function vModal() {
+  return `<div class="scrim" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="작품 상세">
+    <div class="modal-hero"><button class="x" data-act="close" aria-label="닫기">×</button>
+      <h2>${FILM.title}</h2>
+      <div class="row"><button class="btn white" disabled title="기존 기능 · 시연 범위 밖" style="padding:11px 28px;font-size:18px">▶ 재생</button><button class="btn primary" data-add="진입점" data-act="toPrep" data-from="home" style="padding:11px 22px;font-size:18px">친구와 상영회 열기</button></div>
+    </div>
+    <div class="modal-body"><p><span style="color:#46d369;font-weight:700">새로 올라온 콘텐츠</span> · 시리즈 · 연애 리얼리티</p><p class="muted">친구와 같은 시간에 보고 싶다면 상영회를 열어 보세요.</p></div></div></div>`;
+}
+
+function vPrep() {
+  const P = S.prep, yes = P.invited.filter(k => P.answer[k] === 'yes'), no = P.invited.filter(k => P.answer[k] === 'no');
+  const tag = k => P.answer[k] === 'yes' ? '<span class="tag ok">참여해요</span>' : P.answer[k] === 'no' ? '<span class="tag">이번엔 어려워요</span>' : '<span class="tag wait">답을 기다리는 중</span>';
+  const note = P.invited.length && no.length === P.invited.length ? '이번엔 모두 어렵대요. 다른 시간을 골라 보세요' : !yes.length ? '친구가 참여해요를 누르면 확정할 수 있어요' : '';
+  return `<div class="stack fill3">
+    <div class="row"><button class="btn ghost" data-act="prep-back" aria-label="뒤로">←</button><div data-n="1"><h1>${PARTY}</h1><p class="muted small">상영회 예약</p></div><span class="sp"></span><span class="scr-id">SCR-01</span></div>
+    <div class="two">
+      <div class="stack">
+        <div class="card stack" data-n="2"><div class="row"><b>작품</b><span class="sp"></span><button class="btn ghost small" disabled data-add="작품 바꾸기" title="시연 범위 밖">작품 바꾸기</button></div>
+          <div class="row" style="flex-wrap:nowrap"><div class="poster" style="width:220px;flex:none;background-image:url(img/hero.jpg)" data-add="포스터"></div><div><b style="font-size:22px">${FILM.title}</b><p class="muted" data-add="회차">${FILM.ep} · 1시간 30분</p></div></div></div>
+        <div class="card stack" data-n="3" data-add="후보 3개·인원"><b>일정 후보</b>
+          <div class="choice" role="radiogroup" aria-label="일정 후보">${SLOTS.map((s, i) => `<button role="radio" aria-checked="${P.slot === i}" aria-pressed="${P.slot === i}" data-act="slot" data-i="${i}"><b>${s.d} · ${i === 0 ? 1 + yes.length : 1}명</b></button>`).join('')}</div></div>
+      </div>
+      <div class="card" data-n="4"><b>함께 볼 친구</b>
+        ${P.err ? `<div class="state"><b>함께 볼 친구를 불러오지 못했어요</b><button class="btn" data-act="prep-retry">다시 시도</button></div>` : `
+        <div class="friend">${pf('seo')}<span>강서연 <span class="muted small">(나)</span></span><span class="sp"></span><span class="tag ok">참여</span></div>
+        ${P.invited.map(k => `<div class="friend">${pf(k)}<span>${PEOPLE[k].name}</span><span class="sp"></span><span data-add="상태 문구">${tag(k)}</span></div>`).join('')}`}
+        <div class="friend"><button class="btn small" data-n="5" data-act="invite">＋ 친구 초대 · 링크 복사</button></div>
+      </div>
+    </div>
+    <div class="cta-bar"><button class="btn primary big" data-n="6" data-add="활성 조건" data-act="confirm" ${yes.length && !P.err ? '' : 'disabled'}>일정과 작품 확정</button>
+      ${note ? `<p class="muted" style="text-align:center">${note}</p>` : ''}</div>
+  </div>`;
+}
+
+function lobbyState(k) {
+  const L = S.lobby;
+  if (k === 'seo') return L.ready.seo ? 'ready' : 'in';
+  if (k === 'min' && L.blocked) return 'blocked';
+  if (L.drop[k]) return 'drop';
+  if (!L.joined[k]) return 'notyet';
+  return L.ready[k] ? 'ready' : 'in';
+}
+const LOBBY_TAG = { ready: '<span class="tag ok">준비 완료</span>', in: '<span class="tag">들어왔어요</span>', notyet: '<span class="tag wait">아직 안 들어왔어요</span>', drop: '<span class="tag wait">연결이 끊겼어요</span>', blocked: '<span class="tag wait">이 작품을 볼 수 없는 계정이에요</span>' };
+function vLobby() {
+  const L = S.lobby, readyN = ['seo', ...L.members].filter(k => lobbyState(k) === 'ready').length;
+  const nobody = L.members.length > 0 && L.members.every(k => lobbyState(k) === 'notyet');
+  return `<div class="stack fill3">
+    <div class="row" data-n="1"><button class="btn ghost" data-act="go-party" aria-label="뒤로">←</button><h1>${PARTY}</h1><span class="sp"></span><span class="row" data-add="남은 시간"><span class="muted">시작까지</span><span class="count">${fmt(L.startIn).slice(3)}</span></span><span class="scr-id">SCR-02</span></div>
+    <div class="two">
+      <div class="card stack" data-n="2" style="grid-template-rows:1fr auto"><div class="poster bigposter" style="background-image:url(img/hero.jpg)"></div><div><h2>${FILM.title}</h2><p class="muted">${FILM.ep} · 1시간 30분</p></div></div>
+      <div class="card" data-n="3"><b>참여자</b>
+        ${nobody ? '<p class="muted small">친구들이 아직 들어오지 않았어요</p>' : ''}
+        ${['seo', ...L.members].map(k => { const st = lobbyState(k); return `<div class="friend">${pf(k, st === 'notyet' || st === 'drop' ? 'off' : '')}<span>${PEOPLE[k].name}${k === 'seo' ? ' <span class="muted small">(나)</span>' : ''}</span><span class="sp"></span>${LOBBY_TAG[st]}
+          ${st === 'notyet' ? `<button class="btn small" data-n="6" data-add="제안" data-act="nudge" data-k="${k}" ${L.nudged[k] ? 'disabled' : ''}>${L.nudged[k] ? '보냈어요' : '알림 다시 보내기'}</button>` : ''}</div>`; }).join('')}
+      </div>
+    </div>
+    <div class="cta-bar duo">
+      <button class="btn big" data-n="4" data-act="ready" aria-pressed="${L.ready.seo}">${L.ready.seo ? '준비 완료 ✓' : '준비 완료'}</button>
+      <button class="btn primary big" data-n="5" data-add="제안" data-act="start" ${readyN >= 2 ? '' : 'disabled'}>지금 시작</button>
+    </div>
+  </div>`;
+}
+
+function markers(list, open, opts) {
+  // GROUP_SEC 안에 남은 댓글은 진행 바에서 프로필이 겹치므로 하나의 묶음(+N)으로 보여 준다
+  const groups = [];
+  list.slice().sort((a, b) => a.t - b.t).forEach(c => { const g = groups[groups.length - 1]; if (g && c.t - g[0].t <= GROUP_SEC) g.push(c); else groups.push([c]); });
+  return groups.map((g, gi) => `<button class="mk ${open && g.includes(open) ? 'on' : ''}" style="left:${g[0].t / FILM.len * 100}%" data-act="mk" data-g="${gi}" ${g.length > 1 ? `${opts.groupN ? `data-n="${opts.groupN}"` : ''} data-add="10초 묶음"` : ''} aria-label="${fmt(g[0].t)} ${names(g.map(c => c.who))}의 댓글">
+      ${pf(g[0].who)}${g.length > 1 ? `<span class="plus">+${g.length - 1}</span>` : ''}${opts.label ? `<span class="lbl">${fmt(g[0].t).replace(/^00:/, '')}</span>` : ''}</button>`).join('')
+    + `<span hidden data-groups='${esc(JSON.stringify(groups.map(g => g.map(c => list.indexOf(c)))))}'></span>`;
+}
+function bubble(c, extra) {
+  return `<div class="bubble" ${extra ? 'data-n="4"' : ''} style="left:${Math.min(85, Math.max(15, c.t / FILM.len * 100))}%"><button class="x" data-act="close-b" aria-label="닫기">×</button><span class="small" style="color:#ff8a92">${PEOPLE[c.who].name} · ${fmt(c.t)}</span><b>${esc(c.text)}</b>${extra || ''}</div>`;
+}
+function groupPop(G, list) {
+  return `<div class="group" style="left:${G.left}%">${G.idx.map(i => `<button class="mk" style="position:static;transform:none" data-act="pick" data-i="${i}" aria-label="${PEOPLE[list[i].who].name}">${pf(list[i].who)}</button>`).join('')}</div>`;
+}
+
+const CONN_TAG = { in: '', notyet: '<span class="small muted">아직 안 들어왔어요</span>', drop: '<span class="small muted">연결이 끊겼어요</span>' };
+function vWatch() {
+  const W = S.watch, pct = W.t / FILM.len * 100, iReq = W.req.includes('seo') && !W.back.seo;
+  const waiting = W.req.filter(k => !W.back[k]);
+  let overlay = '';
+  if (W.meDrop) overlay = `<div class="overlay" role="status"><div class="box"><b>다시 연결하는 중이에요</b><span class="muted">다시 들어오면 현재 장면으로 합류해요</span></div></div>`;
+  else if (W.req.length) overlay = `<div class="overlay" data-n="8" data-add="3초 해석" role="status"><div class="box">
+      ${W.countdown ? `<span class="big">${W.countdown}</span><b>정지 요청자 모두 준비 완료</b><span class="muted">카운트다운 후 같은 장면에서 재생</span>` : `
+      ${W.req.map(k => `<b>${PEOPLE[k].name}님이 ${W.reason[k] === 'wc' ? '잠시 자리를 비웠어요' : '잠깐 멈췄어요'}</b>`).join('')}
+      <span class="muted">${['seo', ...W.members].filter(k => k === 'seo' || W.conn[k] === 'in').map(k => `${PEOPLE[k].name} ${waiting.includes(k) ? '대기' : '준비 완료'}`).join(' · ')}</span>
+      ${iReq ? `<button class="btn primary" data-n="9" data-act="back">돌아왔어요</button>` : ''}
+      ${waiting.filter(k => k !== 'seo').length ? `<span class="tag wait">${names(waiting.filter(k => k !== 'seo'))}의 준비 완료를 기다리는 중</span>` : ''}
+      <span class="small muted">요청자는 '돌아왔어요'를 눌러 복귀</span>`}
+    </div></div>`;
+  return `<div class="stack fill2">
+    <div class="row" data-n="1"><h1>토요일 밤 상영회</h1><span class="scr-id">SCR-03</span><span class="sp"></span>
+      <span class="muted">${['seo', ...W.members].map(k => PEOPLE[k].name).join(' · ')}</span>
+      ${W.members.map(k => `<span class="row" style="gap:4px">${pf(k, W.conn[k] !== 'in' ? 'off' : '')}${CONN_TAG[W.conn[k]]}</span>`).join('')}
+      <button class="btn ghost small" data-n="10" data-add="나가기" data-act="leave-ask">나가기</button></div>
+    <div class="player-wrap">
+      <div>
+        <div class="player" data-n="2" style="background-image:url(img/scene.jpg)">
+          <div class="title"><b>${FILM.title}</b><span class="small muted">기획용 예시 화면</span></div>
+          ${overlay}
+        </div>
+        <div class="controls card">
+          <div class="track" data-n="3">${markers(W.comments, W.open != null ? W.comments[W.open] : null, { label: false })}
+            ${W.open != null ? bubble(W.comments[W.open]) : ''}
+            ${W.group ? groupPop(W.group, W.comments) : ''}
+            <div class="bar"><i style="width:${pct}%"></i></div></div>
+          <div class="row"><span class="muted" style="font-variant-numeric:tabular-nums">${fmt(W.t)} / ${fmt(FILM.len)}</span><span class="sp"></span>
+            <button class="btn" data-n="6" data-act="pause" data-r="stop" ${W.req.includes('seo') || W.ended ? 'disabled' : ''}>잠깐!</button>
+            <button class="btn primary" data-n="7" data-act="pause" data-r="wc" ${W.req.includes('seo') || W.ended ? 'disabled' : ''}>화장실</button></div>
+        </div>
+      </div>
+      <div class="side" data-n="4"><h3>함께 남긴 댓글</h3>
+        <div class="clist" id="clist">${W.comments.length ? W.comments.map(c => `<div><span class="t">${PEOPLE[c.who].name} · ${fmt(c.t)}</span><div>${esc(c.text)}</div></div>`).join('') : '<p class="muted small">아직 남긴 댓글이 없어요. 지금 장면에 한마디 남겨 보세요.</p>'}</div>
+        <form class="cin" data-n="5" data-add="안내 문구·100자" data-act="send"><input id="cinput" maxlength="100" placeholder="지금 장면에 한마디" aria-label="댓글 입력" autocomplete="off" ${W.ended || W.meDrop ? 'disabled' : ''}><button class="btn" ${W.ended || W.meDrop ? 'disabled' : ''}>보내기</button></form>
+      </div>
+    </div>
+    ${W.leave ? `<div class="scrim"><div class="modal" role="dialog" aria-modal="true" aria-label="나가기 확인"><div class="modal-body"><h2>상영회에서 나갈까요?</h2><p class="muted">친구들은 계속 볼 수 있어요</p><div class="row"><button class="btn" data-act="leave-no">계속 보기</button><button class="btn primary" data-act="leave-yes">나가기</button></div></div></div></div>` : ''}
+  </div>`;
+}
+
+function vParty() {
+  const list = S.fresh ? [] : S.archive.concat([OLD, EMPTY]);
+  return `<div class="stack">
+    <div class="row"><h1>상영회</h1><span class="scr-id">SCR-04</span><span class="sp"></span><button class="btn primary" data-act="toPrep" data-from="party" data-add="새 상영회 버튼">＋ 새 상영회</button></div>
+    <h2>예정된 상영회</h2>
+    ${S.upcoming ? `<div class="grid"><button class="pcard" data-act="lobby"><span class="thumb" ${bg(FILM.title)}>${FILM.title}</span><span class="info"><b>${PARTY}</b><span class="muted small">${SLOTS[S.upcoming.slot].d} · ${FILM.title}</span><span class="small">${names(['seo', ...S.upcoming.members])} · 대기실 입장</span></span></button></div>` : '<p class="muted">예정된 상영회가 없어요</p>'}
+    <h2>지난 상영회</h2>
+    ${S.partyFail ? `<div class="card state"><b>목록을 불러오지 못했어요</b><button class="btn" data-act="party-retry">다시 시도</button></div>` :
+    !list.length ? '<p class="muted">지난 상영회가 없어요</p>' : `<div class="grid">${list.map(p => `<button class="pcard" data-act="open" data-id="${p.id}"><span class="thumb" ${bg(p.title, p.title === FILM.title ? 'scene' : null)}>${p.title}</span><span class="info"><b>${p.party || '토요일 밤 상영회'}</b><span class="muted small">${p.date} · ${names(p.who)}</span><span class="small">${p.comments.length ? `남긴 댓글 ${p.comments.length}개` : '남긴 댓글 없음'}</span></span></button>`).join('')}</div>`}
+  </div>`;
+}
+
+function currentArchive() {
+  if (S.replay.id === 'old') return OLD;
+  if (S.replay.id === 'empty') return EMPTY;
+  return S.archive.find(a => a.id === S.replay.id) || { id: 'sample', title: FILM.title, party: '토요일 밤 상영회', date: '11.28', who: ['seo', 'min', 'ji'], comments: SCRIPT.slice(), pauses: [] };
+}
+function vReplay() {
+  const R = S.replay, A = currentArchive(), pct = R.t / FILM.len * 100;
+  const open = R.open != null ? A.comments[R.open] : null;
+  return `<div class="stack fill3">
+    <div class="row" data-n="1"><button class="btn ghost" data-act="go-party" aria-label="뒤로">←</button><div><h1>${A.title}</h1><p class="muted small">${A.party} · ${names(A.who).replace(/·/g, ', ')} · ${A.date}</p></div><span class="sp"></span><span class="scr-id">SCR-05</span></div>
+    <div class="player" data-n="2" style="background-image:url(img/${A.title === FILM.title ? 'scene' : IMG[A.title] || 'scene'}.jpg)">
+      <div class="title"><b>${A.title}</b><span class="small muted">기획용 예시 화면</span></div>
+      <div class="float" aria-hidden="true">${R.float.map(f => `<div>${PEOPLE[f.who].name} · ${esc(f.text)}</div>`).join('')}</div>
+      ${R.fail ? `<div class="overlay"><div class="box"><b>댓글을 불러오지 못했어요</b><button class="btn" data-act="retry">다시 시도</button></div></div>` : ''}
+    </div>
+    <div class="controls card" style="margin-top:0">
+      <div class="track" data-n="3">${R.fail ? '' : markers(A.comments, open, { label: true, groupN: 6 })}
+        ${!R.fail && open ? bubble(open, `<button class="btn primary small" data-n="5" data-act="jump">이 장면 보기</button>`) : ''}
+        ${!R.fail && R.group ? groupPop(R.group, A.comments) : ''}
+        ${R.fail ? '' : (A.pauses || []).map(p => `<span class="pz" style="left:${p.t / FILM.len * 100}%" title="${PEOPLE[p.by].name} · ${p.reason === 'wc' ? '화장실' : '잠깐'} 정지 기록">정지</span>`).join('')}
+        <div class="bar"><i style="width:${pct}%"></i><input type="range" min="0" max="${FILM.len}" value="${Math.floor(R.t)}" aria-label="재생 위치" data-act="seek"></div></div>
+      <div class="row"><button class="btn" data-act="play" aria-label="${R.playing ? '일시정지' : '재생'}">${R.playing ? '❚❚' : '▶'}</button><span class="muted" style="font-variant-numeric:tabular-nums">${fmt(R.t)} / ${fmt(FILM.len)}</span><span class="sp"></span>
+        <label class="row" data-n="7" data-add="동작 해석" style="gap:6px"><input type="checkbox" data-act="overlay" ${R.overlay ? 'checked' : ''}> 그날의 댓글 표시</label>
+        <button class="btn line" data-n="8" data-add="제안" data-act="again">같은 친구들과 다음 상영회</button></div>
+    </div>
+    ${A.comments.length || R.fail ? '' : `<div class="card state"><b>이날은 남긴 댓글이 없어요</b></div>`}
+  </div>`;
+}
+
+// ── 시연 도구 (제품 기능 아님) ──
+function renderDemo() {
+  const d = document.getElementById('demo-ctx'), W = S.watch;
+  const tips = {
+    home: '작품을 눌러 작품 상세를 열고 [친구와 상영회 열기]를 누르세요. 홈과 작품 상세는 기존 넷플릭스 화면을 단순하게 흉내 낸 것이에요.',
+    prep: '처음에는 친구들이 아직 답하지 않은 상태예요. 아래 버튼으로 친구의 답을 바꿔 보세요.',
+    lobby: '지금 시작은 준비 완료가 2명 이상일 때 켜져요.',
+    watch: W.playing || W.req.length || W.ended ? '' : "아래 '상영 시작'을 누르면 3명이 같은 장면으로 재생돼요. 상영 중에는 앞뒤로 넘길 수 없어요.",
+    party: S.archive.length ? '' : '상영 화면에서 끝까지 보거나 시연 도구로 건너뛰면 지난 상영회에 카드가 생겨요.',
+    replay: '프로필(+N 묶음 포함)을 눌러 말풍선을 열어 보세요.',
+  }[S.screen];
+  const btns = {
+    home: [],
+    prep: [...S.prep.invited.flatMap(k => [[`ans-${k}-yes`, `${PEOPLE[k].name}가 "참여해요" 누르기`], [`ans-${k}-no`, `${PEOPLE[k].name}가 "이번엔 어려워요" 누르기`]]), ['prep-err', S.prep.err ? '오류 끄기' : '친구 목록 오류 보기']],
+    lobby: [['min-join', '민재가 대기실에 들어오기'], ['min-ready', '민재가 준비 완료 누르기'], ['ji-drop', S.lobby.drop.ji ? '지우 다시 연결' : '지우 연결 끊기'], ['nobody', '아무도 안 들어온 상태 보기'], ['blocked', S.lobby.blocked ? '민재 계정 오류 끄기' : '민재 계정에서 작품을 볼 수 없음'], ['tick-lobby', '시작 시각까지 건너뛰기']],
+    watch: W.ended ? [] : [...(W.playing || W.req.length ? [] : [['play-w', '상영 시작']]), ['min-wc', '민재가 화장실 누르기'], ['ji-stop', '지우가 잠깐! 누르기'], ['min-back', '민재가 돌아왔어요 누르기'], ['ji-back', '지우가 돌아왔어요 누르기'],
+      ['min-drop', W.conn.min === 'drop' ? '민재 다시 연결' : W.conn.min === 'notyet' ? '민재가 늦게 들어오기' : '민재 연결 끊기(퇴장)'], ['me-drop', W.meDrop ? '내 연결 다시 잇기' : '내 연결 끊기'], ['skip-1100', '18분 직전으로'], ['skip-end', '끝까지 건너뛰기']],
+    party: [['party-fresh', S.fresh ? '처음 쓰는 사람 상태 끄기' : '처음 쓰는 사람 상태 보기(둘 다 없음)'], ['party-fail', S.partyFail ? '오류 끄기' : '목록 불러오기 실패 보기']],
+    replay: [['fail', S.replay.fail ? '오류 끄기' : '댓글 불러오기 실패 보기'], ['open-old', '일부 친구만 댓글 남긴 상영회 열기'], ['open-empty', '댓글 없는 상영회 열기']],
+  }[S.screen];
+  d.innerHTML = (S.demoMsg ? `<p><b>${esc(S.demoMsg)}</b></p>` : '') + (tips ? `<p>${tips}</p>` : '') + (btns.length ? `<b>이 화면에서 해 볼 것</b>${btns.map(([k, t]) => `<button data-demo="${k}">${t}</button>`).join('')}` : '');
+}
+
+// ── 시간 흐름 ──
+const scripted = (W, a, b) => SCRIPT.filter(c => c.t > a && c.t <= b && (c.who === 'seo' || W.conn[c.who] === 'in')).forEach(c => W.comments.push({ ...c }));
+function stopTick() { clearInterval(timer); timer = null; clearInterval(cdTimer); S.watch.countdown = 0; S.watch.playing = false; S.replay.playing = false; }
+function startTick(kind) {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if (kind === 'watch') {
+      const W = S.watch; if (!W.playing) return;
+      const prev = W.t; W.t = Math.min(FILM.len, W.t + RATE / 4);
+      scripted(W, prev, W.t);
+      if (W.t >= FILM.len) return endWatch();
+    } else {
+      const R = S.replay, A = currentArchive(); if (!R.playing) return;
+      const prev = R.t; R.t = Math.min(FILM.len, R.t + RATE / 4);
+      if (R.overlay && !R.fail) A.comments.filter(c => c.t > prev && c.t <= R.t).forEach(c => floatIt(R, c));
+      if (R.t >= FILM.len) R.playing = false;
+    }
+    render();
+  }, 250);
+}
+function floatIt(obj, c) { const f = { who: c.who, text: c.text }; obj.float.push(f); setTimeout(() => { obj.float = obj.float.filter(x => x !== f); render(); }, 3000); }
+function play() { const W = S.watch; if (W.ended || W.req.length || W.meDrop) return; W.playing = true; startTick('watch'); }
+function endWatch() {
+  stopTick(); const W = S.watch; W.ended = true; W.req = []; clearInterval(cdTimer);
+  const id = 'p' + (S.archive.length + 1);
+  S.archive.unshift({ id, title: FILM.title, party: '토요일 밤 상영회', date: '11.28', who: ['seo', ...W.members.filter(k => W.conn[k] !== 'notyet')], comments: W.comments.slice(), pauses: W.pauses.slice() });
+  S.upcoming = null; S.fresh = false;
+  S.replay = { ...S.replay, id, t: 0, open: null, group: null, float: [], fail: false };
+  S.screen = 'party'; toast('상영회가 지난 상영회에 저장됐어요');
+}
+// 정지: 누구든 요청할 수 있고, 요청자 모두가 '돌아왔어요'를 누르면 카운트다운 뒤 재생 (팀원 11쪽)
+function pause(by, reason) {
+  const W = S.watch; if (W.ended || W.req.includes(by)) return;
+  clearInterval(cdTimer); W.countdown = 0;
+  W.playing = false; W.req.push(by); W.reason[by] = reason; W.back[by] = false; W.pauses.push({ t: W.t, by, reason }); render();
+}
+function backFrom(by) { const W = S.watch; if (!W.req.includes(by)) return; W.back[by] = true; maybeResume(); }
+function dropRequest(by) { const W = S.watch; if (!W.req.includes(by)) return; W.req = W.req.filter(k => k !== by); delete W.back[by]; if (!W.req.length) startCountdown(); else maybeResume(); }
+function maybeResume() { const W = S.watch; if (W.req.length && W.req.every(k => W.back[k])) startCountdown(); else render(); }
+function startCountdown() {
+  const W = S.watch; W.countdown = 3; render(); clearInterval(cdTimer);
+  cdTimer = setInterval(() => { W.countdown--; if (W.countdown <= 0) { clearInterval(cdTimer); W.req = []; W.back = {}; W.reason = {}; play(); } render(); }, 1000);
+}
+
+// ── 입력 처리 ──
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
+  const dm = e.target.closest('[data-demo]'); if (dm) return demo(dm.dataset.demo);
+  const a = e.target.closest('[data-act]'); if (!a || a.tagName === 'FORM' || a.tagName === 'INPUT') return;
+  const act = a.dataset.act, W = S.watch, R = S.replay, L = S.lobby;
+  if (act === 'detail') { S.modal = true; render(); }
+  else if (act === 'close') { if (e.target === a || a.tagName === 'BUTTON') { S.modal = false; render(); } }
+  else if (act === 'toPrep') { S.prep = freshPrep(a.dataset.from); go('prep'); }
+  else if (act === 'prep-back') { const from = S.prep.from; if (from === 'home') { go('home'); S.modal = true; render(); } else go(from === 'replay' ? 'replay' : 'party'); }
+  else if (act === 'go-party') go('party');
+  else if (act === 'slot') { S.prep.slot = +a.dataset.i; render(); }
+  else if (act === 'invite') toast('초대 링크를 복사했어요');
+  else if (act === 'prep-retry') { S.prep.err = false; render(); }
+  else if (act === 'confirm') { const yes = S.prep.invited.filter(k => S.prep.answer[k] === 'yes'); S.prep.done = true; S.upcoming = { slot: S.prep.slot, members: yes }; S.lobby = freshLobby(yes); S.fresh = false; go('party'); toast(`상영회를 확정했어요. ${names(yes)}에게 알림을 보냈어요`); }
+  else if (act === 'lobby') go('lobby');
+  else if (act === 'nudge') { L.nudged[a.dataset.k] = true; toast(`${PEOPLE[a.dataset.k].name}님에게 알림을 다시 보냈어요`); }
+  else if (act === 'ready') { L.ready.seo = !L.ready.seo; render(); }
+  else if (act === 'start') { const st = k => lobbyState(k), m = L.members; S.watch = freshWatch(Object.fromEntries(m.map(k => [k, st(k) === 'notyet' || st(k) === 'blocked' ? 'notyet' : st(k) === 'drop' ? 'drop' : 'in'])), m); go('watch'); play(); }
+  else if (act === 'pause') pause('seo', a.dataset.r);
+  else if (act === 'back') backFrom('seo');
+  else if (act === 'leave-ask') { W.leave = true; render(); }
+  else if (act === 'leave-no') { W.leave = false; render(); }
+  else if (act === 'leave-yes') { W.leave = false; W.req = W.req.filter(k => k !== 'seo'); go('party'); toast('상영회에서 나왔어요'); } // 나가면 내 요청은 해제되고, 내 화면의 재생은 멈춤
+  else if (act === 'open') { S.replay = { ...R, id: a.dataset.id, t: 0, open: null, group: null, float: [], playing: false, fail: false }; go('replay'); }
+  else if (act === 'mk') {
+    // 상영 중에도 프로필을 눌러 말풍선을 열 수 있고, 재생은 멈추지 않는다 (팀원 10쪽)
+    const groups = JSON.parse(a.parentElement.querySelector('[data-groups]').dataset.groups); const idx = groups[+a.dataset.g];
+    const T = S.screen === 'replay' ? R : W;
+    if (idx.length > 1) { T.group = { idx, left: parseFloat(a.style.left) }; T.open = null; } else { T.open = idx[0]; T.group = null; }
+    render();
+  }
+  else if (act === 'pick') { const T = S.screen === 'replay' ? R : W; T.open = +a.dataset.i; T.group = null; render(); }
+  else if (act === 'close-b') { const T = S.screen === 'replay' ? R : W; T.open = null; render(); }
+  else if (act === 'jump') { const c = currentArchive().comments[R.open]; R.t = Math.max(0, c.t - 5); R.open = null; R.playing = true; startTick('replay'); render(); }
+  else if (act === 'play') { R.playing = !R.playing; if (R.playing) startTick('replay'); render(); }
+  else if (act === 'again') { S.prep = freshPrep('replay', currentArchive().who.filter(k => k !== 'seo')); go('prep'); toast('같은 친구들로 새 상영회를 준비해요'); }
+  else if (act === 'retry') { R.fail = false; render(); }
+  else if (act === 'party-retry') { S.partyFail = false; render(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'shown') document.body.classList.toggle('show-n', e.target.checked);
+  if (e.target.dataset.act === 'overlay') { S.replay.overlay = e.target.checked; render(); }
+});
+document.addEventListener('input', e => { if (e.target.dataset.act === 'seek') { S.replay.t = +e.target.value; S.replay.open = null; render(); } });
+document.addEventListener('submit', e => {
+  e.preventDefault(); const inp = document.getElementById('cinput'), v = inp.value.trim(); const W = S.watch;
+  if (!v || W.ended || W.meDrop) return; W.comments.push({ who: 'seo', text: v, t: W.t }); inp.value = ''; render();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal) { S.modal = false; render(); } });
+
+function demo(k) {
+  const W = S.watch, L = S.lobby, P = S.prep;
+  S.demoMsg = '';
+  const m = k.match(/^ans-(min|ji)-(yes|no)$/); if (m) P.answer[m[1]] = m[2];
+  else if (k === 'prep-err') P.err = !P.err;
+  else if ((k === 'min-join' || k === 'min-ready') && !L.members.includes('min')) { S.demoMsg = '민재는 이번 상영회 참여자가 아니에요'; }
+  else if (k === 'min-join') { L.joined.min = true; L.blocked = false; }
+  else if (k === 'min-ready') { L.joined.min = true; L.blocked = false; L.ready.min = true; }
+  else if (k === 'ji-drop') { if (L.members.includes('ji')) L.drop.ji = !L.drop.ji; else S.demoMsg = '지우는 이번 상영회 참여자가 아니에요'; }
+  else if (k === 'nobody') { L.joined = { ji: false, min: false }; L.ready = { seo: L.ready.seo, ji: false, min: false }; L.drop = { ji: false, min: false }; }
+  else if (k === 'blocked') L.blocked = !L.blocked;
+  else if (k === 'tick-lobby') L.startIn = 0;
+  else if (k === 'play-w') play();
+  else if (k === 'min-wc') { if (W.conn.min !== 'in') { S.demoMsg = '민재가 지금 상영회에 없어요'; return render(); } return pause('min', 'wc'); }
+  else if (k === 'ji-stop') { if (W.conn.ji !== 'in') { S.demoMsg = '지우가 지금 상영회에 없어요'; return render(); } return pause('ji', 'stop'); }
+  else if (k === 'min-back') return backFrom('min');
+  else if (k === 'ji-back') return backFrom('ji');
+  else if (k === 'min-drop') {
+    if (!W.members.includes('min')) { S.demoMsg = '민재는 이번 상영회 참여자가 아니에요'; return render(); }
+    if (W.conn.min === 'in') { W.conn.min = 'drop'; dropRequest('min'); } // 요청자가 퇴장하면 그 요청은 해제 (팀원 11쪽)
+    else { W.conn.min = 'in'; toast('민재님이 현재 장면으로 합류했어요'); }
+  }
+  else if (k === 'me-drop') { W.meDrop = !W.meDrop; if (W.meDrop) { W.playing = false; } else { play(); toast('현재 장면으로 합류했어요'); } }
+  else if (k === 'skip-1100') { const prev = W.t; W.t = Math.max(W.t, 1100); scripted(W, prev, W.t); }
+  else if (k === 'skip-end') { const prev = W.t; W.t = FILM.len; scripted(W, prev, W.t); return endWatch(); }
+  else if (k === 'party-fail') S.partyFail = !S.partyFail;
+  else if (k === 'party-fresh') S.fresh = !S.fresh;
+  else if (k === 'fail') S.replay.fail = !S.replay.fail;
+  else if (k === 'open-old' || k === 'open-empty') { S.replay = { ...S.replay, id: k === 'open-old' ? 'old' : 'empty', t: 0, open: null, group: null, float: [], fail: false }; }
+  render();
+}
+// ── 캡처 전용: 주소 뒤 #cap=이름 으로 특정 상태를 바로 띄운다 (제품 기능 아님, 작업스크립트/capture.py가 사용) ──
+function preset(name) {
+  const cmts = n => SCRIPT.filter(c => c.t <= n).map(c => ({ ...c }));
+  const sample = { id: 'p1', title: FILM.title, party: '토요일 밤 상영회', date: '11.28', who: ['seo', 'min', 'ji'], comments: SCRIPT.map(c => ({ ...c })), pauses: [{ t: 1300, by: 'min', reason: 'wc' }] };
+  const P = { prep: () => { S.prep = freshPrep('home'); S.prep.answer = { min: 'yes', ji: 'yes' }; S.screen = 'prep'; },
+    'home-detail': () => { S.modal = true; },
+    'party-upcoming': () => { S.prep = freshPrep('home'); S.prep.answer = { min: 'yes', ji: 'yes' }; S.prep.done = true; S.upcoming = { slot: 0, members: ['min', 'ji'] }; S.screen = 'party'; },
+    lobby: () => { S.upcoming = { slot: 0, members: ['min', 'ji'] }; S.lobby = freshLobby(['min', 'ji']); S.screen = 'lobby'; },
+    watch: () => { S.watch = freshWatch({ min: 'in', ji: 'in' }); S.watch.t = 1135; S.watch.comments = cmts(1135); S.watch.open = 1; S.screen = 'watch'; },
+    'watch-pause': () => { S.watch = freshWatch({ min: 'in', ji: 'in' }); S.watch.t = 1300; S.watch.comments = cmts(1300); S.watch.req = ['min']; S.watch.reason = { min: 'wc' }; S.watch.back = { min: false }; S.screen = 'watch'; },
+    'party-past': () => { S.archive = [sample]; S.screen = 'party'; },
+    replay: () => { S.archive = [sample]; S.replay = { ...S.replay, id: 'p1', t: 2590, open: 1 }; S.screen = 'replay'; },
+    'replay-numbers': () => { P.replay(); document.body.classList.add('show-n'); document.getElementById('shown').checked = true; },
+    'watch-numbers': () => { P.watch(); document.body.classList.add('show-n'); document.getElementById('shown').checked = true; },
+    'prep-numbers': () => { P.prep(); document.body.classList.add('show-n'); document.getElementById('shown').checked = true; } };
+  if (P[name]) P[name]();
+}
+const capName = (location.hash.match(/cap=([\w-]+)/) || [])[1];
+if (capName) preset(capName);
+if (/clean/.test(location.hash)) { document.querySelector('.demo').style.display = 'none'; document.body.style.gridTemplateColumns = '1fr'; }
+render();
+</script>
+</body>
+</html>
