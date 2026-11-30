@@ -153,6 +153,14 @@ button.poster:hover::after { opacity: 1; }
 .overlay { position: absolute; inset: 0; background: #000d; display: grid; place-items: center; text-align: center; padding: 20px; }
 .overlay .box { display: grid; gap: 14px; justify-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 40px; min-width: 420px; }
 .overlay .box b { font-size: 24px; }
+.overlay .kind { font-size: 12px; font-weight: 900; letter-spacing: .06em; color: #111; background: var(--warn); border-radius: 999px; padding: 2px 10px; }
+/* 잠깐!: 장면이 보이는 채로 아래쪽에 작게 */
+.overlay.talk { background: linear-gradient(to top, #000d 0, #0006 45%, transparent 75%); place-items: end start; padding: 24px; text-align: left; }
+.overlay.talk .box { justify-items: start; gap: 8px; padding: 18px 22px; min-width: 0; border-radius: 10px; background: #1b1b1bee; }
+.overlay.talk .box b { font-size: 20px; }
+.overlay.talk .kind { background: #fff; }
+.btn.hint { display: grid; gap: 1px; justify-items: center; padding: 8px 18px; line-height: 1.25; }
+.btn.hint small { font-size: 11.5px; font-weight: 500; opacity: .8; }
 .overlay .big { font-size: 84px; font-weight: 900; line-height: 1; }
 .controls { margin-top: 12px; display: grid; gap: 10px; padding: 16px 22px; }
 .track { position: relative; height: 48px; }
@@ -455,18 +463,26 @@ function vWatch() {
   const waiting = W.req.filter(k => !W.back[k]);
   let overlay = '';
   if (W.meDrop) overlay = `<div class="overlay" role="status"><div class="box"><b>다시 연결하는 중이에요</b><span class="muted">다시 들어오면 현재 장면으로 합류해요</span></div></div>`;
-  else if (W.req.length) overlay = `<div class="overlay" data-n="8" data-add="3초 해석" role="status"><div class="box">
-      ${W.countdown ? `<span class="big">${W.countdown}</span><b>정지 요청자 모두 준비 완료</b><span class="muted">카운트다운 후 같은 장면에서 재생</span>` : `
-      ${W.req.map(k => `<b>${PEOPLE[k].name}님이 ${W.reason[k] === 'wc' ? '잠시 자리를 비웠어요' : '잠깐 멈췄어요'}</b>`).join('')}
-      <span class="muted">${['seo', ...W.members].filter(k => k === 'seo' || W.conn[k] === 'in').map(k => `${PEOPLE[k].name} ${waiting.includes(k) ? '대기' : '준비 완료'}`).join(' · ')}</span>
-      ${iReq ? `<button class="btn primary" data-n="9" data-act="back">돌아왔어요</button>` : ''}
-      ${waiting.filter(k => k !== 'seo').length ? `<span class="tag wait">${names(waiting.filter(k => k !== 'seo'))}의 준비 완료를 기다리는 중</span>` : ''}
-      <span class="small muted">요청자는 '돌아왔어요'를 눌러 복귀</span>`}
+  else if (W.req.length) {
+    const away = W.req.filter(k => W.reason[k] === 'wc' && !W.back[k]), talk = W.req.filter(k => W.reason[k] !== 'wc' && !W.back[k]);
+    if (W.countdown) overlay = `<div class="overlay" data-n="8" data-add="3초 해석" role="status"><div class="box"><span class="big">${W.countdown}</span><span class="muted">같은 장면에서 다시 시작해요</span></div></div>`;
+    else if (away.length) overlay = `<div class="overlay" data-n="8" role="status"><div class="box">
+      <span class="kind">자리 비움</span><b>${names(away)}님이 자리를 비웠어요</b>
+      <span class="muted">${['seo', ...W.members].filter(k => k === 'seo' || W.conn[k] === 'in').map(k => `${PEOPLE[k].name} ${away.includes(k) ? '대기' : '준비 완료'}`).join(' · ')}</span>
+      ${iReq && away.includes('seo') ? `<button class="btn primary" data-n="9" data-act="back">돌아왔어요</button>` : ''}
+      ${away.filter(k => k !== 'seo').length ? `<span class="tag wait">${names(away.filter(k => k !== 'seo'))}의 준비 완료를 기다리는 중</span>` : ''}
+      ${talk.length ? `<span class="small muted">${names(talk)}님도 이 장면에서 멈췄어요</span>` : ''}
     </div></div>`;
+    else overlay = `<div class="overlay talk" data-n="8" data-add="잠깐 모양" role="status"><div class="box">
+      <span class="kind">잠깐!</span><b>${names(talk)}님이 이 장면에서 멈췄어요</b>
+      <span class="muted">지금 장면에 한마디 남겨 보세요</span>
+      <div class="row"><button class="btn white" data-n="11" data-add="이어 보기" data-act="resume">▶ 이어 보기</button><span class="small muted">누구나 이어 볼 수 있어요</span></div>
+    </div></div>`;
+  }
   return `<div class="stack fill2">
     <div class="row" data-n="1"><h1>토요일 밤 상영회</h1><span class="scr-id">SCR-03</span><span class="sp"></span>
       <span class="muted">${['seo', ...W.members].map(k => PEOPLE[k].name).join(' · ')}</span>
-      ${W.members.map(k => `<span class="row" style="gap:4px">${pf(k, W.conn[k] !== 'in' ? 'off' : '')}${CONN_TAG[W.conn[k]]}</span>`).join('')}
+      ${W.members.map(k => { const gone = W.req.includes(k) && W.reason[k] === 'wc' && !W.back[k]; return `<span class="row" style="gap:4px">${pf(k, W.conn[k] !== 'in' || gone ? 'off' : '')}${gone ? '<span class="small muted">자리 비움</span>' : CONN_TAG[W.conn[k]]}</span>`; }).join('')}
       <button class="btn ghost small" data-n="10" data-add="나가기" data-act="leave-ask">나가기</button></div>
     <div class="player-wrap">
       <div>
@@ -480,8 +496,8 @@ function vWatch() {
             ${W.group ? groupPop(W.group, W.comments) : ''}
             <div class="bar"><i style="width:${pct}%"></i></div></div>
           <div class="row"><span class="muted" style="font-variant-numeric:tabular-nums">${fmt(W.t)} / ${fmt(FILM.len)}</span><span class="sp"></span>
-            <button class="btn" data-n="6" data-act="pause" data-r="stop" ${W.req.includes('seo') || W.ended ? 'disabled' : ''}>잠깐!</button>
-            <button class="btn primary" data-n="7" data-act="pause" data-r="wc" ${W.req.includes('seo') || W.ended ? 'disabled' : ''}>화장실</button></div>
+            <button class="btn hint" data-n="6" data-add="뜻 나눔" data-act="pause" data-r="stop" ${W.req.includes('seo') || W.ended ? 'disabled' : ''}><b>❚❚ 잠깐!</b><small>이 장면 얘기해요</small></button>
+            <button class="btn primary hint" data-n="7" data-add="이름 변경" data-act="pause" data-r="wc" ${W.req.includes('seo') || W.ended ? 'disabled' : ''}><b>자리 비움</b><small>잠시 기다려 줘요</small></button></div>
         </div>
       </div>
       <div class="side" data-n="4"><h3>함께 남긴 댓글</h3>
@@ -524,7 +540,7 @@ function vReplay() {
       <div class="track" data-n="3">${R.fail ? '' : markers(A.comments, open, { label: true, groupN: 6 })}
         ${!R.fail && open ? bubble(open, `<button class="btn primary small" data-n="5" data-act="jump">이 장면 보기</button>`) : ''}
         ${!R.fail && R.group ? groupPop(R.group, A.comments) : ''}
-        ${R.fail ? '' : (A.pauses || []).map(p => `<span class="pz" style="left:${p.t / FILM.len * 100}%" title="${PEOPLE[p.by].name} · ${p.reason === 'wc' ? '화장실' : '잠깐'} 정지 기록">정지</span>`).join('')}
+        ${R.fail ? '' : (A.pauses || []).map(p => `<span class="pz" style="left:${p.t / FILM.len * 100}%" title="${PEOPLE[p.by].name} · ${p.reason === 'wc' ? '자리 비움' : '잠깐!'} 기록">${p.reason === 'wc' ? '자리 비움' : '잠깐!'}</span>`).join('')}
         <div class="bar"><i style="width:${pct}%"></i><input type="range" min="0" max="${FILM.len}" value="${Math.floor(R.t)}" aria-label="재생 위치" data-act="seek"></div></div>
       <div class="row"><button class="btn" data-act="play" aria-label="${R.playing ? '일시정지' : '재생'}">${R.playing ? '❚❚' : '▶'}</button><span class="muted" style="font-variant-numeric:tabular-nums">${fmt(R.t)} / ${fmt(FILM.len)}</span><span class="sp"></span>
         <label class="row" data-n="7" data-add="동작 해석" style="gap:6px"><input type="checkbox" data-act="overlay" ${R.overlay ? 'checked' : ''}> 그날의 댓글 표시</label>
@@ -551,8 +567,8 @@ function renderDemo() {
     prep: [...S.prep.invited.flatMap(k => [[`ans-${k}-yes`, `${PEOPLE[k].name} · 참여해요`], [`ans-${k}-no`, `${PEOPLE[k].name} · 이번엔 어려워요`]]), ['prep-err', S.prep.err ? '오류 끄기' : '친구 목록 불러오기 실패', true]],
     lobby: [['min-join', '민재 들어오기'], ['min-ready', '민재 준비 완료'], ['tick-lobby', '시작 시각으로 건너뛰기'],
       ['ji-drop', S.lobby.drop.ji ? '지우 다시 연결' : '지우 연결 끊김', true], ['nobody', '아무도 안 들어옴', true], ['blocked', S.lobby.blocked ? '민재 계정 오류 끄기' : '민재가 작품을 볼 수 없는 계정', true]],
-    watch: W.ended ? [] : [...(W.playing || W.req.length ? [] : [['play-w', '상영 시작']]), ['skip-1100', '18분 장면으로'], ['min-wc', '민재 · 화장실'], ['min-back', '민재 · 돌아왔어요'], ['skip-end', '끝까지 건너뛰기'],
-      ['ji-stop', '지우 · 잠깐!', true], ['ji-back', '지우 · 돌아왔어요', true],
+    watch: W.ended ? [] : [...(W.playing || W.req.length ? [] : [['play-w', '상영 시작']]), ['skip-1100', '18분 장면으로'], ['min-wc', '민재 · 자리 비움'], ['min-back', '민재 · 돌아왔어요'], ['skip-end', '끝까지 건너뛰기'],
+      ['ji-stop', '지우 · 잠깐!', true], ['ji-back', '지우 · 이어 보기', true],
       ['min-drop', W.conn.min === 'drop' ? '민재 다시 연결' : W.conn.min === 'notyet' ? '민재 늦게 들어오기' : '민재 연결 끊김(퇴장)', true], ['me-drop', W.meDrop ? '내 연결 다시 잇기' : '내 연결 끊김', true]],
     party: [['party-fresh', S.fresh ? '처음 쓰는 사람 상태 끄기' : '처음 쓰는 사람(둘 다 없음)', true], ['party-fail', S.partyFail ? '오류 끄기' : '목록 불러오기 실패', true]],
     replay: [['open-old', '일부만 댓글 남긴 상영회', true], ['open-empty', '댓글 없는 상영회', true], ['fail', S.replay.fail ? '오류 끄기' : '댓글 불러오기 실패', true]],
@@ -593,7 +609,8 @@ function endWatch() {
   S.replay = { ...S.replay, id, t: 0, open: null, group: null, float: [], fail: false };
   S.screen = 'party'; toast('상영회가 지난 상영회에 저장됐어요');
 }
-// 정지: 누구든 요청할 수 있고, 요청자 모두가 '돌아왔어요'를 누르면 카운트다운 뒤 재생 (팀원 11쪽)
+// 정지 두 가지. 자리 비움(wc): 비운 사람 모두가 '돌아왔어요'를 눌러야 재생 (팀원 11쪽).
+// 잠깐(stop): 모두 화면 앞에 있으므로 누구든 '이어 보기'를 누르면 재생.
 function pause(by, reason) {
   const W = S.watch; if (W.ended || W.req.includes(by)) return;
   clearInterval(cdTimer); W.countdown = 0;
@@ -601,6 +618,7 @@ function pause(by, reason) {
 }
 function backFrom(by) { const W = S.watch; if (!W.req.includes(by)) return; W.back[by] = true; maybeResume(); }
 function dropRequest(by) { const W = S.watch; if (!W.req.includes(by)) return; W.req = W.req.filter(k => k !== by); delete W.back[by]; if (!W.req.length) startCountdown(); else maybeResume(); }
+function resumeTalk() { const W = S.watch; W.req.filter(k => W.reason[k] !== 'wc').forEach(k => W.back[k] = true); maybeResume(); }
 function maybeResume() { const W = S.watch; if (W.req.length && W.req.every(k => W.back[k])) startCountdown(); else render(); }
 function startCountdown() {
   const W = S.watch; W.countdown = 3; render(); clearInterval(cdTimer);
@@ -628,6 +646,7 @@ document.addEventListener('click', e => {
   else if (act === 'start') { const st = k => lobbyState(k), m = L.members; S.watch = freshWatch(Object.fromEntries(m.map(k => [k, st(k) === 'notyet' || st(k) === 'blocked' ? 'notyet' : st(k) === 'drop' ? 'drop' : 'in'])), m); go('watch'); play(); }
   else if (act === 'pause') pause('seo', a.dataset.r);
   else if (act === 'back') backFrom('seo');
+  else if (act === 'resume') resumeTalk();
   else if (act === 'leave-ask') { W.leave = true; render(); }
   else if (act === 'leave-no') { W.leave = false; render(); }
   else if (act === 'leave-yes') { W.leave = false; W.req = W.req.filter(k => k !== 'seo'); go('party'); toast('상영회에서 나왔어요'); } // 나가면 내 요청은 해제되고, 내 화면의 재생은 멈춤
@@ -674,7 +693,7 @@ function demo(k) {
   else if (k === 'min-wc') { if (W.conn.min !== 'in') { S.demoMsg = '민재가 지금 상영회에 없어요'; return render(); } return pause('min', 'wc'); }
   else if (k === 'ji-stop') { if (W.conn.ji !== 'in') { S.demoMsg = '지우가 지금 상영회에 없어요'; return render(); } return pause('ji', 'stop'); }
   else if (k === 'min-back') return backFrom('min');
-  else if (k === 'ji-back') return backFrom('ji');
+  else if (k === 'ji-back') return W.reason.ji === 'wc' ? backFrom('ji') : resumeTalk();
   else if (k === 'min-drop') {
     if (!W.members.includes('min')) { S.demoMsg = '민재는 이번 상영회 참여자가 아니에요'; return render(); }
     if (W.conn.min === 'in') { W.conn.min = 'drop'; dropRequest('min'); } // 요청자가 퇴장하면 그 요청은 해제 (팀원 11쪽)
@@ -698,6 +717,7 @@ function preset(name) {
     'party-upcoming': () => { S.prep = freshPrep('home'); S.prep.answer = { min: 'yes', ji: 'yes' }; S.prep.done = true; S.upcoming = { slot: 0, members: ['min', 'ji'] }; S.screen = 'party'; },
     lobby: () => { S.upcoming = { slot: 0, members: ['min', 'ji'] }; S.lobby = freshLobby(['min', 'ji']); S.screen = 'lobby'; },
     watch: () => { S.watch = freshWatch({ min: 'in', ji: 'in' }); S.watch.t = 1135; S.watch.comments = cmts(1135); S.watch.open = 1; S.screen = 'watch'; },
+    'watch-talk': () => { S.watch = freshWatch({ min: 'in', ji: 'in' }); S.watch.t = 1135; S.watch.comments = cmts(1135); S.watch.req = ['ji']; S.watch.reason = { ji: 'stop' }; S.watch.back = { ji: false }; S.screen = 'watch'; },
     'watch-pause': () => { S.watch = freshWatch({ min: 'in', ji: 'in' }); S.watch.t = 1300; S.watch.comments = cmts(1300); S.watch.req = ['min']; S.watch.reason = { min: 'wc' }; S.watch.back = { min: false }; S.screen = 'watch'; },
     'party-past': () => { S.archive = [sample]; S.screen = 'party'; },
     replay: () => { S.archive = [sample]; S.replay = { ...S.replay, id: 'p1', t: 2590, open: 1 }; S.screen = 'replay'; },
